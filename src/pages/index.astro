@@ -27,7 +27,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND,
 <option value="">직접 입력</option>
 {SERVICES.filter(s=>['netflix','tving','wavve'].includes(s.id) && !s.price_hidden).map(s=>
 <optgroup label={s.name}>{s.plans.filter(p=>!p.hidden && !p.check && p.price && p.price>0).map(p=>
-<option value={p.price} data-date={s.monthly_checked > s.verified_at ? s.monthly_checked : s.verified_at} data-url={svcUrl(s)}>{s.name} {p.name} · {p.price?.toLocaleString('ko-KR')}원</option>)}</optgroup>)}
+<option value={p.price} data-date={p.monthly_checked ?? (s.monthly_checked > s.verified_at ? s.monthly_checked : s.verified_at)} data-url={svcUrl(s)}>{s.name} {p.name} · {p.price?.toLocaleString('ko-KR')}원</option>)}</optgroup>)}
 </select></label>
 <label>변경 후 월 결제액 (원)<input type="number" id="paid-next" min="0" max="100000000" inputmode="numeric" placeholder="직접 입력 가능" /></label>
 <label>일회성 전환 비용 (원)<input type="number" id="switch-cost" value="0" min="0" max="100000000" inputmode="numeric" /></label>

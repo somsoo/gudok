@@ -11,7 +11,7 @@ import affiliates from '../../data/affiliates.json';
 import copy from '../../data/copy.json';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export type Plan = { name: string; price?: number | null; usd?: number | null; app_price?: number; app_higher?: boolean; ads?: boolean; feat?: string; kind?: string; check?: boolean; hidden?: boolean };
+export type Plan = { name: string; monthly_checked?: string; price?: number | null; usd?: number | null; app_price?: number; app_higher?: boolean; ads?: boolean; feat?: string; kind?: string; check?: boolean; hidden?: boolean };
 export type Discount = { type: string; title: string; cost?: string; cond?: string; stab?: string; desc: string; source?: string };
 export type Service = Record<string, any> & { id: string; cat: string; name: string; plans: Plan[]; discounts: Discount[] };
 export type Bundle = { id: string; name: string; price: number; href: string; cond: string; parts: [string, string][] };
