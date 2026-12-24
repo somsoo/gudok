@@ -18,6 +18,50 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND,
 <p>{COPY.home.intro}</p>
 <p><a class="btn btn-primary" href="/tools/subscription-calculator/">내 구독료 계산하기</a> <a class="btn" href="/tools/ott-finder/">나에게 맞는 OTT 찾기</a></p>
 </section>
+<section id="save-year">
+<h2>요금제를 바꾸면 1년에 얼마나 아낄까요?</h2>
+<p class="meta">웹 월 결제 기준입니다. 광고·화질·동시 시청 조건도 함께 확인하세요.</p>
+<div class="annual">
+<label>현재 월 실결제액 (원)<input type="number" min="0" max="100000000" inputmode="numeric" placeholder="할인 적용 후 금액" id="paid-now" /></label>
+<label>바꿀 요금제<select id="new-plan">
+<option value="">직접 입력</option>
+{SERVICES.filter(s=>['netflix','tving','wavve'].includes(s.id) && !s.price_hidden).map(s=>
+<optgroup label={s.name}>{s.plans.filter(p=>!p.hidden && !p.check && p.price && p.price>0).map(p=>
+<option value={p.price} data-date={s.verified_at} data-url={svcUrl(s)}>{s.name} {p.name} · {p.price?.toLocaleString('ko-KR')}원</option>)}</optgroup>)}
+</select></label>
+<label>변경 후 월 결제액 (원)<input type="number" id="paid-next" min="0" max="100000000" inputmode="numeric" placeholder="직접 입력 가능" /></label>
+<label>일회성 전환 비용 (원)<input type="number" id="switch-cost" value="0" min="0" max="100000000" inputmode="numeric" /></label>
+</div>
+<p id="annual-result" aria-live="polite"></p>
+<p class="meta" id="plan-date"></p>
+<a class="btn" id="plan-link" href="/tools/ott-finder/">OTT 이용 조건 비교하기</a>
+</section>
+<style>
+.annual{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}
+.annual :is(input,select){display:block;box-sizing:border-box;width:100%;min-width:0;font:inherit;padding:10px;margin-top:5px;border-radius:9px;border:1px solid #899aab;background:white;color:#122941}
+#annual-result{padding:14px;background:#e6f7f1;color:#115646;font-weight:700;border-radius:10px}
+</style>
+<script is:inline>
+(()=>{
+ const get=id=>document.getElementById(id), plan=get('new-plan'), next=get('paid-next'), link=get('plan-link');
+ const inputs=[get('paid-now'),next,get('switch-cost')], won=n=>n.toLocaleString('ko-KR')+'원';
+ for(const o of Array.from(plan.options).slice(1)){
+   const age=Date.now()-Date.parse(o.dataset.date+'T00:00:00+09:00');
+   if(!(age>=0 && age<42*86400000)) o.remove();
+ }
+ function show(){
+   const o=plan.selectedOptions[0];
+   link.href=o.dataset.url||'/tools/ott-finder/';
+   link.textContent=o.dataset.url?'요금제 조건과 할인 확인하기':'OTT 이용 조건 비교하기';
+   get('plan-date').textContent=o.dataset.date?'요금 확인일 '+o.dataset.date+' · 12개월간 같은 요금으로 계산합니다.':'연간 선결제라면 월 환산액을 입력하세요.';
+   const [a,b,c]=inputs.map(i=>i.valueAsNumber), diff=(a-b)*12-c;
+   get('annual-result').textContent=inputs.every(i=>i.validity.valid && Number.isInteger(i.valueAsNumber))?
+   (diff===0?'연간 비용이 같아요':won(Math.abs(diff))+(diff>0?' 절약':' 추가 지출'))+' · 현재 '+won(a*12)+' → 변경 후 '+won(b*12+c):'현재와 변경 후 금액을 원 단위로 입력하세요.';
+ }
+ plan.onchange=()=>{next.value=plan.value;show()};
+ inputs.forEach(i=>i.addEventListener('input',()=>{if(i===next)plan.selectedIndex=0;show()}));show();
+})();
+</script>
 <AdSlot pos="top" />
 <section><h2>서비스별 공식 최저가와 절약 포인트</h2>
 <p class="meta">요금 확인: {OLDEST_VERIFIED}</p>
