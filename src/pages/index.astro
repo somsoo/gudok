@@ -33,12 +33,14 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND,
 <label>일회성 전환 비용 (원)<input type="number" id="switch-cost" value="0" min="0" max="100000000" inputmode="numeric" /></label>
 </div>
 <p id="annual-result" aria-live="polite"></p>
+<p id="switch-recovery" aria-live="polite" hidden></p>
 <p class="meta" id="plan-date"></p>
 <a class="btn" id="plan-link" href="/tools/ott-finder/">OTT 이용 조건 비교하기</a>
 </section>
 <style>
 .annual{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}
 .annual :is(input,select){display:block;box-sizing:border-box;width:100%;min-width:0;font:inherit;padding:10px;margin-top:5px;border-radius:9px;border:1px solid #899aab;background:white;color:#122941}
+#switch-recovery{padding:12px 16px;border-left:4px solid #127757;background:#f1f6f9;color:#14334b;border-radius:8px;line-height:1.65}
 #annual-result{padding:14px;background:#e6f7f1;color:#115646;font-weight:700;border-radius:10px}
 </style>
 <script is:inline>
@@ -55,6 +57,15 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND,
    link.textContent=o.dataset.url?'요금제 조건과 할인 확인하기':'OTT 이용 조건 비교하기';
    get('plan-date').textContent=o.dataset.date?'웹 월 요금 확인일 '+o.dataset.date+' · 12개월간 같은 요금으로 계산합니다.':'연간 선결제라면 월 환산액을 입력하세요.';
    const [a,b,c]=inputs.map(i=>i.valueAsNumber), diff=(a-b)*12-c;
+   const recovery=get('switch-recovery'), saving=a-b;
+   recovery.hidden=!inputs.every(i=>i.validity.valid && Number.isInteger(i.valueAsNumber));
+   if(!recovery.hidden){
+     const months=saving>0?Math.floor(c/saving)+1:0;
+     const result=saving>0?'매달 '+won(saving)+' 절약 · '+months+'개월째부터 전환 비용을 빼고도 이득입니다.':
+       saving===0?(c?'월 요금이 같아 전환 비용을 회수할 수 없습니다.':'월 요금이 같고 전환 비용이 없습니다.'):'매달 '+won(-saving)+' 더 지출합니다.';
+     const snapshot=m=>{const delta=saving*m-c;return m+'개월 '+(delta===0?'동일':won(Math.abs(delta))+(delta>0?' 절약':' 추가'))};
+     recovery.textContent=result+' '+[1,3,6].map(snapshot).join(' · ');
+   }
    get('annual-result').textContent=inputs.every(i=>i.validity.valid && Number.isInteger(i.valueAsNumber))?
    (diff===0?'연간 비용이 같아요':won(Math.abs(diff))+(diff>0?' 절약':' 추가 지출'))+' · 현재 '+won(a*12)+' → 변경 후 '+won(b*12+c):'현재와 변경 후 금액을 원 단위로 입력하세요.';
  }
